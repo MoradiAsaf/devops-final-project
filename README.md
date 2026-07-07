@@ -8,15 +8,27 @@ Submitted by: Asaf Moradi | DevOps Course Final Assignment
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    DEV[Developer] -->|git push| GH[GitHub Repository]
+    GH -->|checkout scm| JEN[Jenkins Pipeline<br/>WSL Linux agent]
+
+    subgraph PIPELINE [Pipeline Stages]
+        TF[Terraform<br/>init / plan / apply]
+        ANS[Ansible Playbook<br/>site.yml]
+        VAL[Validation<br/>curl until HTTP 200]
+        TF --> ANS --> VAL
+    end
+
+    JEN --> TF
+    TF -->|provisions| AWS[AWS: EC2 + Security Group + Key Pair]
+    TF -->|writes inventory.ini| ANS
+    ANS -->|SSH: install Nginx + deploy site| WEB[Web Server<br/>Ubuntu 22.04 + Nginx]
+    VAL -->|HTTP GET| WEB
+    USR[Any Browser] -->|http://public-ip| WEB
 ```
-GitHub  ──►  Jenkins Pipeline  ──►  Terraform (AWS EC2 + SG + Key Pair)
-                                        │
-                                        ▼
-                                  Ansible Playbook (Nginx + site files)
-                                        │
-                                        ▼
-                              Validation (curl → HTTP 200)
-```
+
+The same pipeline also supports full teardown (`ACTION=destroy`).
 
 The pipeline is fully automated: one click in Jenkins creates the infrastructure, deploys the website, and validates that it is live. Running the pipeline with `ACTION=destroy` tears everything down.
 
@@ -76,6 +88,22 @@ SUCCESS: Website is accessible at http://<public-ip>
 
 - No secrets are committed to the repository — AWS keys come from the Jenkins Credentials store, SSH keys stay on the Jenkins machine (`.gitignore` blocks state files, tfvars and keys).
 - The security group only opens ports 22 and 80.
+
+## Troubleshooting — Real Issues Solved During This Project
+
+These are actual problems encountered while building the project, and how they were solved:
+
+**1. Jenkins kept crashing / port listening but refusing connections.**
+The Windows service was configured with `-Xmx256m` (256MB heap), causing repeated `java.lang.OutOfMemoryError` and a zombie Java process holding the port. Fix: raise the heap to `-Xmx2048m` in `jenkins.xml`, kill the stale process, and restart the service.
+
+**2. `Failed to exec spawn helper` when the agent runs any process (WSL).**
+A known JDK issue on WSL: the default `posix_spawn` launch mechanism fails. Fix: start the agent JVM with `-Djdk.lang.Process.launchMechanism=vfork`.
+
+**3. Pipeline tried to run Windows `git.exe` inside the Linux agent.**
+WSL appends the Windows PATH, and the Jenkins Git tool was configured as `git.exe`, so the Linux agent tried to execute a Windows binary. Fix: in *Manage Jenkins → Tools → Git installations*, set the executable to plain `git` so each node resolves it natively.
+
+**4. WSL agent could not reach the Jenkins controller on the Windows host.**
+Windows Firewall blocked inbound connections from the WSL subnet. Fix: add an inbound allow rule for the Jenkins port, and connect via the WSL gateway IP (`ip route show default`) rather than `localhost`.
 
 ## Bonus Features (beyond the assignment requirements)
 

@@ -20,7 +20,10 @@ ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa -N ""
 ### 0.3 כלים במכונת Jenkins
 ודא שמותקנים ונגישים ב-PATH: `terraform -version`, `ansible --version`, `git --version`, `curl --version`. 📸
 
-> הערה: Ansible לא רץ על Windows באופן טבעי. אם ה-Jenkins שלך על Windows — הפתרון המקובל הוא להריץ את ה-agent בתוך WSL או קונטיינר Linux. אם צריך, ספר לי איך Jenkins מותקן אצלך ואתאים.
+> הערה: Ansible לא רץ על Windows באופן טבעי. בפרויקט הזה הפתרון: Jenkins controller רץ כשירות Windows (פורט 8082), וה-Job רץ על agent בתוך WSL Ubuntu-22.04 (label בשם `linux`) שבו מותקנים Terraform, Ansible ו-git. הפעלת ה-agent מחדש אחרי אתחול:
+> ```
+> wsl -d Ubuntu-22.04 -u root -- bash /mnt/c/devops/wsl-agent.sh
+> ```
 
 ---
 
@@ -88,12 +91,12 @@ git push -u origin main
 3. הוסף את `lecturer` עם ההרשאות: Overall/Read, Job/Read, Job/Build, Job/Workspace. 📸
 
 ### 6.2 גישה ל-Jenkins מהאינטרנט (URL)
-הדרך הפשוטה — ngrok:
+הדרך הפשוטה — ngrok (ה-Jenkins שלנו רץ על פורט 8082):
 ```bash
-ngrok http 8080
+ngrok http 8082
 ```
 קבל URL ציבורי (למשל `https://xxxx.ngrok-free.app`) ושלח למרצה. השאר את ngrok רץ עד לבדיקה.
-חלופות: Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:8080`) או פתיחת פורט בראוטר.
+חלופות: Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:8082`) או פתיחת פורט בראוטר.
 
 ### 6.3 הגשה בידיעון
 שלח למרצה: קישור לריפו ב-GitHub, ה-URL של Jenkins, פרטי המשתמש `lecturer`, ומסמך הפרוטוקול.
