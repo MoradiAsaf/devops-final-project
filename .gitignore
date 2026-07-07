@@ -1,0 +1,19 @@
+# Terraform
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+terraform/tfplan
+*.tfvars
+
+# Ansible (generated inventory)
+ansible/inventory.ini
+*.retry
+
+# SSH keys - never commit!
+*.pem
+id_rsa
+id_rsa.pub
+
+# Misc
+.DS_Store

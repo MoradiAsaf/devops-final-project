@@ -1,0 +1,57 @@
+---
+###############################################################
+# DevOps Final Project - Ansible Playbook
+# Installs Nginx and deploys the static website
+###############################################################
+- name: Deploy static website with Nginx
+  hosts: web
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Wait for SSH to become available
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Gather facts (after connection is up)
+      ansible.builtin.setup:
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Copy website files
+      ansible.builtin.copy:
+        src: ../website/
+        dest: /var/www/html/
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      notify: Restart Nginx
+
+    - name: Ensure Nginx is running and enabled on boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Verify website responds locally (HTTP 200)
+      ansible.builtin.uri:
+        url: http://localhost
+        status_code: 200
+      register: local_check
+      retries: 3
+      delay: 5
+      until: local_check.status == 200
+
+  handlers:
+    - name: Restart Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Final Project | אסף מורדי</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 48px 56px;
+    max-width: 640px;
+    text-align: center;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+  h1 { font-size: 2.2rem; margin-bottom: 12px; }
+  p.subtitle { color: #9fd3c7; font-size: 1.1rem; margin-bottom: 28px; }
+  .pipeline {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    direction: ltr;
+    margin-bottom: 28px;
+  }
+  .step {
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .arrow { align-self: center; color: #9fd3c7; }
+  footer { font-size: 0.85rem; color: #cbd5e1; }
+  .ok { color: #4ade80; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>האתר הוקם בהצלחה 🚀</h1>
+    <p class="subtitle">פרויקט סיכום קורס DevOps — הקמה אוטומטית של אתר בענן</p>
+    <div class="pipeline">
+      <div class="step">GitHub</div><div class="arrow">➜</div>
+      <div class="step">Jenkins</div><div class="arrow">➜</div>
+      <div class="step">Terraform</div><div class="arrow">➜</div>
+      <div class="step">Ansible</div><div class="arrow">➜</div>
+      <div class="step">Nginx</div>
+    </div>
+    <p>סטטוס פריסה: <span class="ok">פעיל ותקין ✔</span></p>
+    <br>
+    <footer>הוגש על ידי אסף מורדי | AWS EC2 · Ubuntu 22.04 · Nginx</footer>
+  </div>
+</body>
+</html>
